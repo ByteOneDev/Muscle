@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Musclo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="icon.png" alt="" />
+      <span>Musclo</span>
+    </div>
+    <nav>
+      <button class="nav-btn active" data-view="profile">👤 Mon profil</button>
+      <button class="nav-btn" data-view="report">📋 Mon rapport</button>
+      <button class="nav-btn" data-view="workouts">🏋️ Mes séances</button>
+      <button class="nav-btn" data-view="stats">📊 Stats</button>
+      <button class="nav-btn" data-view="weight">⚖️ Suivi du poids</button>
+      <button class="nav-btn" data-view="services">🏥 Santé & services</button>
+      <button class="nav-btn" data-view="settings">⚙️ Réglages</button>
+    </nav>
+    <div id="xp-mini" class="xp-mini" hidden></div>
+    <p id="sidebar-note" class="sidebar-note">Tes données restent sur cet ordinateur.</p>
+  </aside>
+
+  <main>
+    <!-- PROFIL -->
+    <section id="view-profile" class="view active">
+      <header class="view-header">
+        <h1>Mon profil</h1>
+        <p>Renseigne tes informations pour obtenir un rapport personnalisé.</p>
+      </header>
+
+      <form id="profile-form" class="cards">
+        <div class="card">
+          <h2>Informations physiques</h2>
+          <div class="grid">
+            <label>Prénom (facultatif)<input name="name" type="text" maxlength="40" /></label>
+            <label>Sexe
+              <select name="sex" required>
+                <option value="male">Homme</option>
+                <option value="female">Femme</option>
+              </select>
+            </label>
+            <label>Âge<input name="age" type="number" min="16" max="100" required /></label>
+            <label>Taille (cm)<input name="height_cm" type="number" min="100" max="250" step="0.5" required /></label>
+            <label>Poids (kg)<input name="weight_kg" type="number" min="30" max="300" step="0.1" required /></label>
+            <label>Tour de taille (cm) <small>facultatif</small><input name="waist_cm" type="number" min="40" max="250" step="0.5" /></label>
+            <label>Poids cible (kg) <small>facultatif</small><input name="target_weight_kg" type="number" min="30" max="300" step="0.1" /></label>
+            <label>Activité quotidienne (hors sport prévu)
+              <select name="activity" required>
+                <option value="sedentary">Sédentaire (bureau, peu de marche)</option>
+                <option value="light">Légère (1–3 activités/sem)</option>
+                <option value="moderate" selected>Modérée (3–5 activités/sem)</option>
+                <option value="active">Active (6–7 activités/sem)</option>
+                <option value="very_active">Très active (métier physique + sport)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Mon objectif</h2>
+          <div class="goals">
+            <label class="goal"><input type="radio" name="goal" value="fitness" checked /><span>🌱<b>Remise en forme</b><small>Condition physique & santé</small></span></label>
+            <label class="goal"><input type="radio" name="goal" value="weight_loss" /><span>🔥<b>Perte de poids</b><small>Perdre du gras, garder le muscle</small></span></label>
+            <label class="goal"><input type="radio" name="goal" value="muscle_gain" /><span>💪<b>Masse musculaire</b><small>Hypertrophie</small></span></label>
+            <label class="goal"><input type="radio" name="goal" value="strength" /><span>🏋️<b>Force</b><small>Soulever plus lourd</small></span></label>
+            <label class="goal"><input type="radio" name="goal" value="endurance" /><span>🏃<b>Endurance</b><small>Course, vélo, cardio</small></span></label>
+            <label class="goal"><input type="radio" name="goal" value="mobility" /><span>🧘<b>Santé & mobilité</b><small>Seniors, reprise douce</small></span></label>
+          </div>
+          <div class="grid">
+            <label>Niveau
+              <select name="level">
+                <option value="beginner">Débutant (&lt; 6 mois)</option>
+                <option value="intermediate">Intermédiaire (6 mois – 2 ans)</option>
+                <option value="advanced">Avancé (&gt; 2 ans)</option>
+              </select>
+            </label>
+            <label>Séances par semaine
+              <select name="days_per_week">
+                <option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option>
+              </select>
+            </label>
+            <label>Durée d'une séance
+              <select name="session_minutes">
+                <option value="30">30 min</option>
+                <option value="45" selected>45 min</option>
+                <option value="60">1 h</option>
+                <option value="75">1 h 15</option>
+                <option value="90">1 h 30</option>
+              </select>
+            </label>
+            <label>Matériel
+              <select name="equipment">
+                <option value="gym">Salle de sport</option>
+                <option value="dumbbells">Haltères à la maison</option>
+                <option value="bodyweight">Poids du corps uniquement</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Questionnaire santé</h2>
+          <p class="muted">Inspiré du PAR-Q+. Coche ce qui te concerne : le rapport adaptera ses recommandations.</p>
+          <div id="health-questions" class="checks"></div>
+        </div>
+
+        <div class="actions">
+          <span id="form-error" class="error"></span>
+          <button type="submit" class="primary">Enregistrer et générer mon rapport →</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- RAPPORT -->
+    <section id="view-report" class="view">
+      <header class="view-header row">
+        <div>
+          <h1>Mon rapport</h1>
+          <p id="report-subtitle">Complète ton profil pour générer ton rapport.</p>
+        </div>
+        <button id="print-btn" class="secondary" hidden>🖨️ Imprimer / PDF</button>
+      </header>
+      <div id="report"></div>
+    </section>
+
+    <!-- SÉANCES -->
+    <section id="view-workouts" class="view">
+      <header class="view-header row">
+        <div>
+          <h1>Mes séances</h1>
+          <p>Note chaque séance réalisée : tes statistiques se construisent au fil du temps.</p>
+        </div>
+        <button id="new-workout-btn" class="primary">+ Nouvelle séance</button>
+      </header>
+
+      <div id="next-session"></div>
+
+      <form id="workout-form" class="card workout-form" hidden>
+        <div class="row">
+          <h2 id="workout-form-title">Nouvelle séance</h2>
+          <label class="inline">À partir du programme
+            <select id="from-plan"><option value="">— séance libre —</option></select>
+          </label>
+        </div>
+        <div class="grid">
+          <label>Date<input name="date" type="date" required /></label>
+          <label>Titre<input name="title" type="text" maxlength="80" required placeholder="ex. Full body A, footing…" /></label>
+          <label>Type
+            <select name="kind">
+              <option value="strength">Musculation</option>
+              <option value="cardio">Cardio</option>
+              <option value="mobility">Mobilité / équilibre</option>
+            </select>
+          </label>
+          <label>Durée (min)<input name="duration_min" type="number" min="1" max="600" required /></label>
+          <label>Distance (km) <small>facultatif</small><input name="distance_km" type="number" min="0" max="500" step="0.1" /></label>
+          <label>Effort ressenti : <b id="rpe-value">6</b>/10
+            <input name="rpe" type="range" min="1" max="10" value="6" />
+          </label>
+        </div>
+
+        <h3>Exercices</h3>
+        <div id="exercise-rows" class="exercise-rows"></div>
+        <button type="button" id="add-exercise" class="secondary small">+ Ajouter un exercice</button>
+        <datalist id="exercise-names"></datalist>
+
+        <label>Notes <small>facultatif</small><textarea name="notes" rows="2" maxlength="2000" placeholder="Sensations, douleurs, ce qui a bien marché…"></textarea></label>
+
+        <div class="actions">
+          <span id="workout-error" class="error"></span>
+          <button type="button" id="cancel-workout" class="secondary">Annuler</button>
+          <button type="submit" class="primary">Enregistrer la séance</button>
+        </div>
+      </form>
+
+      <div id="workout-list"></div>
+    </section>
+
+    <!-- STATS -->
+    <section id="view-stats" class="view">
+      <header class="view-header">
+        <h1>Stats</h1>
+        <p>Tes progrès, séance après séance. Survole les graphiques pour voir le détail.</p>
+      </header>
+      <div id="stats"></div>
+    </section>
+
+    <!-- POIDS -->
+    <section id="view-weight" class="view">
+      <header class="view-header">
+        <h1>Suivi du poids</h1>
+        <p>Pèse-toi idéalement le matin, à jeun, 1 à 3 fois par semaine. C'est la tendance qui compte, pas la pesée du jour.</p>
+      </header>
+      <div class="cards">
+        <form id="weight-form" class="card inline-form">
+          <label>Date<input name="date" type="date" required /></label>
+          <label>Poids (kg)<input name="weight_kg" type="number" min="30" max="300" step="0.1" required /></label>
+          <button type="submit" class="primary">Ajouter</button>
+          <span id="weight-error" class="error"></span>
+        </form>
+        <div class="card">
+          <div id="weight-stats" class="stats"></div>
+          <div id="weight-chart" class="chart"></div>
+        </div>
+        <div class="card">
+          <h2>Historique</h2>
+          <table id="weight-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="view-services" class="view">
+      <header class="view-header">
+        <h1>Santé & services</h1>
+        <p>Assurance maladie, prévention, sport santé et numéros utiles. Les services surlignés sont recommandés pour ton profil.</p>
+      </header>
+      <div id="services"></div>
+    </section>
+    <!-- RÉGLAGES -->
+    <section id="view-settings" class="view">
+      <header class="view-header">
+        <h1>Réglages</h1>
+        <p>Synchronisation entre ordinateurs et préférences.</p>
+      </header>
+      <div class="cards">
+        <div class="card">
+          <h2>Synchronisation</h2>
+          <p class="muted">Musclo enregistre tout dans un seul fichier <code>musclo.json</code>. Place-le dans iCloud Drive (ou tout dossier synchronisé : Dropbox, OneDrive, Nextcloud…) pour retrouver tes données sur tes autres ordinateurs. Aucune donnée ne passe par un serveur Musclo.</p>
+          <div id="sync-status" class="sync-status"></div>
+          <div class="sync-actions">
+            <button id="sync-icloud" class="primary">☁️ Synchroniser avec iCloud Drive</button>
+            <button id="sync-off" class="secondary">Revenir au stockage local</button>
+          </div>
+          <form id="sync-folder-form" class="inline-form">
+            <label class="grow">Ou un autre dossier synchronisé (chemin complet)
+              <input name="path" type="text" placeholder="/Users/moi/Dropbox/Musclo" />
+            </label>
+            <button type="submit" class="secondary">Utiliser ce dossier</button>
+          </form>
+          <span id="sync-error" class="error"></span>
+        </div>
+        <div class="card">
+          <h2>Affichage</h2>
+          <button id="replay-welcome" class="secondary">✨ Revoir l'animation de bienvenue</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bienvenue (premier lancement) -->
+  <div id="welcome" class="welcome" hidden>
+    <div class="welcome-card">
+      <img class="welcome-logo" src="icon.png" alt="" />
+      <h1 class="w-step">Bienvenue dans Musclo</h1>
+      <p class="w-step muted">Ton coach d'entraînement basé sur la science.</p>
+      <div class="welcome-charts w-step">
+        <svg viewBox="0 0 120 120" class="w-radar" aria-hidden="true">
+          <g fill="none" stroke="currentColor" opacity=".15">
+            <polygon points="60,10 103,35 103,85 60,110 17,85 17,35" />
+            <polygon points="60,35 81,47 81,72 60,85 39,72 39,47" />
+          </g>
+          <polygon class="w-radar-shape" points="60,18 95,40 88,80 60,96 30,76 25,38" />
+        </svg>
+        <svg viewBox="0 0 120 120" class="w-bars" aria-hidden="true">
+          <rect x="14" y="70" width="14" height="40" rx="3" /><rect x="34" y="50" width="14" height="60" rx="3" />
+          <rect x="54" y="60" width="14" height="50" rx="3" /><rect x="74" y="35" width="14" height="75" rx="3" />
+          <rect x="94" y="20" width="14" height="90" rx="3" />
+        </svg>
+        <svg viewBox="0 0 120 120" class="w-donut" aria-hidden="true">
+          <circle cx="60" cy="60" r="40" pathLength="100" class="s1" />
+          <circle cx="60" cy="60" r="40" pathLength="100" class="s2" />
+          <circle cx="60" cy="60" r="40" pathLength="100" class="s3" />
+        </svg>
+      </div>
+      <ul class="welcome-list">
+        <li class="w-step">📋 Un programme adapté à ton objectif, avec chaque exercice expliqué</li>
+        <li class="w-step">🏋️ Un journal pour noter tes séances, leur durée et ton effort</li>
+        <li class="w-step">📊 Des stats qui prennent vie au fil de tes entraînements</li>
+        <li class="w-step">☁️ Synchro iCloud pour passer d'un ordinateur à l'autre</li>
+      </ul>
+      <button id="welcome-start" class="primary w-step">C'est parti →</button>
+    </div>
+  </div>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <div id="toasts" class="toasts"></div>
+
+  <script src="main.js"></script>
+</body>
+</html>

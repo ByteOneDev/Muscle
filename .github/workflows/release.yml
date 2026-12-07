@@ -1,0 +1,66 @@
+name: Release
+
+# Publie les installeurs macOS, Windows et Linux sur la release GitHub
+# correspondant au tag poussé (ex. v0.2.0).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS (Universel Intel + Apple Silicon)
+            platform: macos-latest
+            args: --target universal-apple-darwin
+          - name: Linux (.deb, .rpm, AppImage)
+            platform: ubuntu-22.04
+            args: ""
+          - name: Windows (.msi, .exe)
+            platform: windows-latest
+            args: ""
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dépendances système (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      - name: Tests
+        working-directory: src-tauri
+        run: cargo test --locked
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: Musclo ${{ github.ref_name }}
+          releaseBody: "Voir CHANGELOG.md. Installeurs pour macOS, Windows et Linux ci-dessous."
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}
